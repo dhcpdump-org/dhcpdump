@@ -143,11 +143,15 @@ static inline void printTimeOffset32(const uint8_t *data) { // {{{ print the dat
 } // }}}
 
 static inline void printEpoch32(const uint8_t *data) { // {{{ print the data as a 32bits absolute time (seconds since the epoch), followed by it as local time
-	time_t t=be32(data);
+	uint32_t v=be32(data);
+	time_t t=(time_t)v;
 	struct tm tm;
 	char b[32];
 
-	fprintf(g_out,"%lu",(unsigned long)be32(data));
+	fprintf(g_out,"%lu",(unsigned long)v);
+	// a 32 bit time_t (e.g. i386) cannot hold values from 2^31 on (2038-01-19 and later); it would wrap to a 1901..1969 date, so print none
+	if (sizeof (time_t)<8&&v>0x7fffffffu)
+		return;
 	if (localtime_r(&t,&tm)&&strftime(b,sizeof b,"%Y-%m-%d %H:%M:%S",&tm))
 		fprintf(g_out," (%s)",b);
 } // }}}

@@ -54,7 +54,13 @@ golden() {
 		ok "$name (updated)"
 		return
 	fi
-	if diff -u "$exp/$name.out" "$tmp/$name.out" >"$tmp/diff"&&diff -u "$exp/$name.err" "$tmp/$name.err" >>"$tmp/diff"; then
+	# a 32 bit time_t cannot represent dates from 2038-01-19 on, so dhcpdump prints none for them
+	if [ $time32 -eq 1 ]; then
+		sed -E 's/^(OPTION: .* (2147483648|4294949296)) \((2038-01-19 03:14:08|2106-02-07 01:28:16)\)$/\1/' "$exp/$name.out" >"$tmp/$name.exp"
+	else
+		cp "$exp/$name.out" "$tmp/$name.exp"
+	fi
+	if diff -u "$tmp/$name.exp" "$tmp/$name.out" >"$tmp/diff"&&diff -u "$exp/$name.err" "$tmp/$name.err" >>"$tmp/diff"; then
 		ok "$name"
 	else
 		ko "$name: output differs"
@@ -107,6 +113,16 @@ for h in mkpcap jsoncheck; do
 	${CC:-cc} -O2 -o "$tmp/$h" "$here/$h.c" || exit 1
 done
 "$tmp/mkpcap" "$tmp" || exit 1
+
+# is time_t 32 bits here (e.g. i386)? the binary under test is built for the same target as $CC
+printf '#include <time.h>\nint main(void){return sizeof (time_t)<8;}\n' >"$tmp/time32.c"
+${CC:-cc} -o "$tmp/time32" "$tmp/time32.c" || exit 1
+if "$tmp/time32"; then
+	time32=0
+else
+	time32=1
+	echo "note: 32 bit time_t, dates from 2038-01-19 on are not printed"
+fi
 
 golden options-text -r "$tmp/options.pcap"
 golden options-json -r "$tmp/options.pcap" -j
