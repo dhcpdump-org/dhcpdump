@@ -3,6 +3,10 @@ Parse DHCP packets from a network interface
 
 This fork of `dhcpdump` 1.8 by Edwin Groothuis, edwin@mavetju.org (http://www.mavetju.org) collects in a single place bug-fixes and improvements collected over the last 10+ years.
 
+## Version 2.02
+
+* Do not print a wrapped date for options 152, 154 and 155 from 2038-01-19 on where `time_t` is 32 bits (e.g. i386)
+
 ## Version 2.01
 
 * Add JSON output (`-j`): one object per DHCP packet per line; with `-H` it also carries the raw frame and every option's raw bytes as hex ([Don Steele](https://github.com/donaldsteele))
