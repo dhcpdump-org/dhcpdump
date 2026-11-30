@@ -1,3 +1,10 @@
+dhcpdump (2.02-1) unstable; urgency=medium
+
+  * Latest upstream 2.02
+    - Fix the regression tests failing on i386 (32 bit time_t)
+
+ -- Boian Bonev <bbonev@ipacct.com>  Mon, 30 Nov 2026 10:22:50 +0000
+
 dhcpdump (2.01-1) unstable; urgency=medium
 
   * Latest upstream 2.01
